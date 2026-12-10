@@ -5,7 +5,8 @@
 	"modType": "Compatibility",
 	"version": "1.0.0",
 	"depends": [
-		"refugee-town.bhemnesh"
+		"refugee-town.bhemnesh",
+		"refugee-town"
 	],
 	"compatibility": {
 		"min": "1.8.0"

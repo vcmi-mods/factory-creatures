@@ -1,8 +1,21 @@
 {
-	"refugee-town.bhemnesh:rfghBhemnesh" :{
-		"army" :[
-				{ "creature":	"rfgcOvercomer",	"min":	20,	"max" :	30	},
-				{ "creature":	"rfgcRogue",			"min":	5,	"max" :	7	},
-				{ "creature":	"rfgcFleshGolem", 	"min":	5,	"max" :	7	}]
+	"refugee-town.bhemnesh:rfghBhemnesh": {
+		"army": [
+			{
+				"creature": "refugee-town:rfgcOvercomer",
+				"min": 20,
+				"max": 30
+			},
+			{
+				"creature": "rfgcRogue",
+				"min": 5,
+				"max": 7
+			},
+			{
+				"creature": "refugee-town:rfgcFleshGolem",
+				"min": 5,
+				"max": 7
+			}
+		]
 	}
 }
