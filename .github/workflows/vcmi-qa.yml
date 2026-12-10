@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [creatures, unofficial, hota-factory, refugee]
+        variant: [creatures, unofficial, hota-factory, refugee, refugee-bhemnesh]
     steps:
       - uses: actions/checkout@v7
       - name: Install VCMI
@@ -59,7 +59,7 @@ jobs:
           git -C "$dest" fetch --depth=1 origin 04b564bda713deb284188bc2ec1528365933e696
           git -C "$dest" checkout --detach FETCH_HEAD
       - name: Install Refugee
-        if: matrix.variant == 'refugee'
+        if: startsWith(matrix.variant, 'refugee')
         run: |
           dest="$HOME/.local/share/vcmi/Mods/refugee-town"
           git init "$dest"
@@ -78,14 +78,17 @@ jobs:
           enabled={'factory-creatures': {'factorywiki'}}
           if variant != 'creatures':
               enabled['factory-creatures'].update({'factory','factoryalttheme','factorywiki.townwiki','hotacomparatibilitypatch'})
-              enabled['hota']={'wastelandterrain','newgraphics','heroes3datapatch'}
+              enabled['hota']={'wastelandterrain','newgraphics','heroes3datapatch','mapobjects','cove','cannon','neutralcreatures'}
           if variant == 'hota-factory':
               enabled['hota'].add('factory')
               enabled['factory-creatures'].add('factorypatch')
-          if variant == 'refugee':
+          if variant.startswith('refugee'):
               enabled['hota'].add('neutralcreatures')
               enabled['refugee-town']={'hota'}
               enabled['factory-creatures'].add('refugeepatch')
+              if variant == 'refugee-bhemnesh':
+                  enabled['refugee-town'].add('bhemnesh')
+                  enabled['factory-creatures'].add('refugeepatch.bhemneshpatch')
           settings={}
           for mod, active in enabled.items():
               folder=root/mod

@@ -2,6 +2,7 @@
 	"core:creatureGeneratorCommon" : {
 		"types" : {
 			"faFarm" : {
+				"bannedForRandomDwelling" : true,
 				"name" : "Wasteland Farm",
 				"creatures" : [[ "faArma" ]],
 				"sounds" : {
@@ -89,6 +90,7 @@
 				}
 			},
 			"faSerpentarium" : {
+				"bannedForRandomDwelling" : true,
 				"name" : "Serpentarium",
 				"creatures" : [[ "faCouatl" ]],
 				"sounds" : {

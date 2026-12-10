@@ -36,6 +36,7 @@
 		"hota.wastelandterrain",
 		"factory-creatures.hotacomparatibilitypatch"
 	],
+	"softDepends" : [ "refugee-town" ],
 	"factions" :
 	[
 		"config/ciberium/town/buildings.json",

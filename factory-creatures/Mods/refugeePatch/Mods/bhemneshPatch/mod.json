@@ -1,0 +1,16 @@
+{
+	"name": "Bhemnesh compatibility (Unofficial Factory)",
+	"description": "Applies the Refuge compatibility starting army to the optional Bhemnesh hero.",
+	"author": "Olegmods.INC; VCMI Community (compatibility migration)",
+	"modType": "Compatibility",
+	"version": "1.0.0",
+	"depends": [
+		"refugee-town.bhemnesh"
+	],
+	"compatibility": {
+		"min": "1.8.0"
+	},
+	"heroes": [
+		"config/heroes/refugee/RFGH-Bhemnesh.json"
+	]
+}
