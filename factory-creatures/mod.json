@@ -8,7 +8,7 @@
 	"name" : "Factory HotA Creatures",
 	"version" : "2.3.6",
 	"compatibility" : {
-		"min" : "1.7.0"
+		"min" : "1.8.0"
 	},	
 	"changelog" : 
 	{

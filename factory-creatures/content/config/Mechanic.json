@@ -116,15 +116,17 @@
 			{
 				"bonus" :
 				{
-					"type" : "ENCHANTED",
-					"subtype" : "bloodlust"
+					"type" : "BATTLE_EVENT_TRIGGER",
+					"subtype" : "enchanted",
+					"addInfo" : { "spell" : "core:bloodlust", "massive" : false }
 				},
 				"values" : [ 0, 0, 1, 1, 1, 2, 2, 2, 2, 3 ]
 			},
 			{
 				"bonus" :
 				{
-					"type" : "FIRE_SHIELD"
+					"type" : "BATTLE_EVENT_TRIGGER",
+					"subtype" : "fireShield"
 				},
 				"values" : [ false, false, false, false, false, false, false, false, true, true ]			
 			}

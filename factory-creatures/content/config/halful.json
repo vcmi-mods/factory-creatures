@@ -79,7 +79,7 @@
 			{
 				"type" : "LUCK",
 				"val" : 1,
-				"valueType" : "INDEPENDENT_MAX"
+				"valueType" : "AT_LEAST"
 			}
 		},
 		"hitPoints" : 4,
@@ -162,8 +162,9 @@
 			{
 				"bonus" :
 				{
-					"type" : "ENCHANTED",
-					"subtype" : "slayer"
+					"type" : "BATTLE_EVENT_TRIGGER",
+					"subtype" : "enchanted",
+					"addInfo" : { "spell" : "core:slayer", "massive" : false }
 				},
 				"values" : [ 0, 0, 1, 1, 1, 2, 2, 2, 3, 3 ]
 			},
@@ -171,7 +172,7 @@
 				"bonus" :
 				{
 					"type" : "FEARFUL",
-					"valueType" : "INDEPENDENT_MIN",
+					"valueType" : "AT_MOST",
 					"description" : "PLACEHOLDER",
 					"val" : 0
 				},

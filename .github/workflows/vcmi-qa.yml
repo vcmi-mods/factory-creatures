@@ -1,0 +1,117 @@
+name: VCMI 1.8 QA
+on:
+  push:
+    branches: [vcmi-1.8]
+  pull_request:
+    branches: [vcmi-1.8]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  json:
+    name: Validate JSON
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y python3-jstyleson
+      - name: Validate mod JSON files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import jstyleson
+          failures = []
+          for p in Path('factory-creatures').rglob('*.json'):
+              try:
+                  jstyleson.loads(p.read_text(encoding='utf-8-sig'))
+              except Exception as e:
+                  failures.append(f'{p}: {e}')
+          print('\n'.join(failures))
+          if failures:
+              raise SystemExit(1)
+          print('JSON validation passed')
+          PY
+  startup:
+    needs: json
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [creatures, unofficial, hota-factory, refugee]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install VCMI
+        run: |
+          sudo add-apt-repository -y ppa:vcmi/vcmi-latest
+          sudo apt-get update
+          sudo apt-get install -y vcmi-1.8 p7zip-full
+      - name: Install placeholder data
+        run: |
+          mkdir -p ~/.local/share/vcmi/Mods ~/.config/vcmi
+          wget -q https://github.com/vcmi-mods/vcmi-test-data/releases/download/v2.0/heroes3.7z
+          7za x -o"$HOME/.local/share/vcmi/" heroes3.7z
+          ln -s "$PWD/factory-creatures" ~/.local/share/vcmi/Mods/factory-creatures
+      - name: Install HotA
+        if: matrix.variant != 'creatures'
+        run: |
+          dest="$HOME/.local/share/vcmi/Mods/hota"
+          git init "$dest"
+          git -C "$dest" remote add origin https://github.com/vcmi-mods/horn-of-the-abyss.git
+          git -C "$dest" fetch --depth=1 origin 04b564bda713deb284188bc2ec1528365933e696
+          git -C "$dest" checkout --detach FETCH_HEAD
+      - name: Install Refugee
+        if: matrix.variant == 'refugee'
+        run: |
+          dest="$HOME/.local/share/vcmi/Mods/refugee-town"
+          git init "$dest"
+          git -C "$dest" remote add origin https://github.com/vcmi-mods/refugee-town.git
+          git -C "$dest" fetch --depth=1 origin 5e8ae19c5ebb40e4f5b7f8a5f57f16e06dcb4a04
+          git -C "$dest" checkout --detach FETCH_HEAD
+      - name: Configure mod preset
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          python3 - <<'PY'
+          import os, json
+          from pathlib import Path
+          root=Path.home()/'.local/share/vcmi/Mods'
+          variant=os.environ['VARIANT']
+          enabled={'factory-creatures': {'factorywiki'}}
+          if variant != 'creatures':
+              enabled['factory-creatures'].update({'factory','factoryalttheme','factorywiki.townwiki','hotacomparatibilitypatch'})
+              enabled['hota']={'wastelandterrain','newgraphics','heroes3datapatch'}
+          if variant == 'hota-factory':
+              enabled['hota'].add('factory')
+              enabled['factory-creatures'].add('factorypatch')
+          if variant == 'refugee':
+              enabled['hota'].add('neutralcreatures')
+              enabled['refugee-town']={'hota'}
+              enabled['factory-creatures'].add('refugeepatch')
+          settings={}
+          for mod, active in enabled.items():
+              folder=root/mod
+              assert (folder/'mod.json').is_file(), folder
+              keys=set()
+              for p in folder.rglob('mod.json'):
+                  parts=p.parent.relative_to(folder).parts
+                  if parts and parts[0].lower()=='mods':
+                      keys.add('.'.join(x.lower() for x in parts if x.lower()!='mods'))
+              assert active <= keys, (mod, active-keys)
+              settings[mod]={k:k in active for k in sorted(keys)}
+          preset={'activePreset':'default','presets':{'default':{'mods':['vcmi','core',*enabled], 'settings':settings}}}
+          (Path.home()/'.config/vcmi/modSettings.json').write_text(json.dumps(preset))
+          Path('expected-mods.txt').write_text('\n'.join(mod for mod in enabled)+'\n'+'\n'.join(mod+'.'+k for mod, active in enabled.items() for k in sorted(active))+'\n')
+          print(json.dumps(preset,indent=2))
+          PY
+      - name: Validate startup
+        run: |
+          set +e
+          vcmiserver --dummy-run > startup.log 2> error.log
+          rc=$?
+          set -e
+          cat startup.log error.log
+          test "$rc" -eq 0
+          grep -F 'All game content loaded' startup.log
+          while IFS= read -r mod; do
+            grep -Fi "Loading mod: OK ($mod)" startup.log
+          done < expected-mods.txt
+          test ! -s error.log
