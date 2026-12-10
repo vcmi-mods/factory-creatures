@@ -64,7 +64,7 @@ jobs:
           dest="$HOME/.local/share/vcmi/Mods/refugee-town"
           git init "$dest"
           git -C "$dest" remote add origin https://github.com/vcmi-mods/refugee-town.git
-          git -C "$dest" fetch --depth=1 origin 5e8ae19c5ebb40e4f5b7f8a5f57f16e06dcb4a04
+          git -C "$dest" fetch --depth=1 origin ac8c4288fb8c2bde12323144ba10e449d6e24430
           git -C "$dest" checkout --detach FETCH_HEAD
       - name: Configure mod preset
         env:
